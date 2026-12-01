@@ -56,8 +56,8 @@ class TinyAvaTtsService : TextToSpeechService() {
 
     override fun onLoadLanguage(lang: String?, country: String?, variant: String?): Int {
         val avail = onIsLanguageAvailable(lang, country, variant)
-        if (avail >= TextToSpeech.LANG_AVAILABLE) {
-            runCatching { engine.ensureLoaded() }
+        if (avail >= TextToSpeech.LANG_AVAILABLE && !engine.isLoaded) {
+            Thread { runCatching { engine.ensureLoaded() } }.start()
         }
         return avail
     }
@@ -86,7 +86,9 @@ class TinyAvaTtsService : TextToSpeechService() {
 
     override fun onLoadVoice(voiceName: String?): Int {
         if (onIsValidVoiceName(voiceName) != TextToSpeech.SUCCESS) return TextToSpeech.ERROR
-        runCatching { engine.ensureLoaded() }
+        if (!engine.isLoaded) {
+            Thread { runCatching { engine.ensureLoaded() } }.start()
+        }
         return TextToSpeech.SUCCESS
     }
 

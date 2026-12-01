@@ -1,7 +1,6 @@
 package com.oncillaai.tinyava.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,9 +11,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
@@ -34,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -112,59 +112,64 @@ fun DictionaryScreen(
             }
         }
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
+        // Use regular verticalScroll Column (avoids Compose LazyColumn + RTL + TalkBack ANR on Android 11)
+        // and keep row buttons flat (no outer clickable wrapping nested IconButtons).
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            items(entries, key = { it.source }) { item ->
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = c.card,
-                    border = BorderStroke(1.5.dp, c.line),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 64.dp)
-                        .clickable { editingEntry = item },
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+            for (item in entries) {
+                key(item.source) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = c.card,
+                        border = BorderStroke(1.5.dp, c.line),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 64.dp),
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "${item.source}  ←  ${item.replacement}",
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = c.ink,
-                            )
-                            if (item.note.isNotBlank()) {
-                                Text(item.note, fontSize = 12.5.sp, color = c.muted)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "${item.source}  ←  ${item.replacement}",
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = c.ink,
+                                )
+                                if (item.note.isNotBlank()) {
+                                    Text(item.note, fontSize = 12.5.sp, color = c.muted)
+                                }
                             }
-                        }
-                        IconButton(
-                            onClick = { onTestSpeak(item.replacement) },
-                            modifier = Modifier
-                                .size(44.dp)
-                                .semantics { contentDescription = "تست تلفظ ${item.replacement}" },
-                        ) {
-                            Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = c.accent)
-                        }
-                        IconButton(
-                            onClick = { editingEntry = item },
-                            modifier = Modifier
-                                .size(44.dp)
-                                .semantics { contentDescription = "ویرایش ${item.source}" },
-                        ) {
-                            Icon(Icons.Rounded.Edit, contentDescription = null, tint = c.ink)
-                        }
-                        IconButton(
-                            onClick = { onDelete(item.source) },
-                            modifier = Modifier
-                                .size(44.dp)
-                                .semantics { contentDescription = "حذف ${item.source}" },
-                        ) {
-                            Icon(Icons.Rounded.Delete, contentDescription = null, tint = c.muted)
+                            IconButton(
+                                onClick = { onTestSpeak(item.replacement) },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .semantics { contentDescription = "تست تلفظ ${item.replacement}" },
+                            ) {
+                                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null, tint = c.accent)
+                            }
+                            IconButton(
+                                onClick = { editingEntry = item },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .semantics { contentDescription = "ویرایش ${item.source}" },
+                            ) {
+                                Icon(Icons.Rounded.Edit, contentDescription = null, tint = c.ink)
+                            }
+                            IconButton(
+                                onClick = { onDelete(item.source) },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .semantics { contentDescription = "حذف ${item.source}" },
+                            ) {
+                                Icon(Icons.Rounded.Delete, contentDescription = null, tint = c.muted)
+                            }
                         }
                     }
                 }
