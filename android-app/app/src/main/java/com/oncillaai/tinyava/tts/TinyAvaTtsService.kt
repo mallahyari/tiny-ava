@@ -22,7 +22,7 @@ import kotlin.math.ln
 class TinyAvaTtsService : TextToSpeechService() {
 
     private val stopped = AtomicBoolean(false)
-    private lateinit var engine: TinyAvaEngine
+    private val engine: TinyAvaEngine by lazy { (application as TinyAvaApp).engine }
     private val persianLocale = Locale.Builder().setLanguage("fa").setRegion("IR").build()
     private val englishLocale = Locale.US
 
@@ -38,7 +38,6 @@ class TinyAvaTtsService : TextToSpeechService() {
 
     override fun onCreate() {
         super.onCreate()
-        engine = (application as TinyAvaApp).engine
         Thread { runCatching { engine.ensureLoaded() } }.start()
     }
 
